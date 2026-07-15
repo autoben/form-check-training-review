@@ -1,0 +1,536 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Tone = "good" | "adjust" | "limited";
+
+type Evidence = {
+  src: string;
+  alt: string;
+  caption: string;
+};
+
+type ExerciseCardProps = {
+  index: string;
+  title: string;
+  meta: string;
+  tone: Tone;
+  status: string;
+  good: string;
+  adjust: string;
+  cue: string;
+  evidence: Evidence[];
+  note?: string;
+};
+
+const toneLabel: Record<Tone, string> = {
+  good: "动作稳定",
+  adjust: "优先修正",
+  limited: "角度受限",
+};
+
+function ExerciseCard({
+  index,
+  title,
+  meta,
+  tone,
+  status,
+  good,
+  adjust,
+  cue,
+  evidence,
+  note,
+}: ExerciseCardProps) {
+  const [activeImage, setActiveImage] = useState<Evidence | null>(null);
+
+  useEffect(() => {
+    if (!activeImage) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveImage(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [activeImage]);
+
+  return (
+    <article className="exercise-card">
+      <div className="exercise-copy">
+        <div className="exercise-heading">
+          <span className="exercise-index">{index}</span>
+          <div>
+            <p className="eyebrow">{meta}</p>
+            <h3>{title}</h3>
+          </div>
+        </div>
+
+        <div className={`status-pill ${tone}`}>
+          <span aria-hidden="true" />
+          {toneLabel[tone]} · {status}
+        </div>
+
+        <div className="finding-list">
+          <p>
+            <b>做得好</b>
+            {good}
+          </p>
+          <p>
+            <b>{tone === "good" ? "继续注意" : "需要改"}</b>
+            {adjust}
+          </p>
+        </div>
+
+        <div className="next-cue">
+          <span>下次只记一句</span>
+          <strong>“{cue}”</strong>
+        </div>
+
+        {note ? <p className="evidence-note">{note}</p> : null}
+      </div>
+
+      <div className={`evidence-grid ${evidence.length > 1 ? "multi" : ""}`}>
+        {evidence.map((item) => (
+          <figure key={item.src}>
+            <button
+              className="evidence-button"
+              type="button"
+              onClick={() => setActiveImage(item)}
+              aria-label={`放大查看：${item.alt}`}
+            >
+              <img src={item.src} alt={item.alt} loading="lazy" />
+              <span className="zoom-label">点击放大</span>
+            </button>
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      {activeImage ? (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeImage.alt}
+          onClick={(event) => {
+            if (event.currentTarget === event.target) setActiveImage(null);
+          }}
+        >
+          <button
+            className="lightbox-close"
+            type="button"
+            onClick={() => setActiveImage(null)}
+            aria-label="关闭大图"
+          >
+            ×
+          </button>
+          <div className="lightbox-inner">
+            <img src={activeImage.src} alt={activeImage.alt} />
+            <p>{activeImage.caption}</p>
+          </div>
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+function DayHeader({
+  date,
+  label,
+  title,
+  grade,
+  summary,
+  priority,
+  stats,
+}: {
+  date: string;
+  label: string;
+  title: string;
+  grade: string;
+  summary: string;
+  priority: string;
+  stats: string[];
+}) {
+  return (
+    <header className="day-header">
+      <div className="day-title-row">
+        <div>
+          <p className="section-kicker">{label}</p>
+          <p className="date-display">{date}</p>
+          <h2>{title}</h2>
+        </div>
+        <div className="grade-card">
+          <span>整体水平</span>
+          <strong>{grade}</strong>
+        </div>
+      </div>
+
+      <div className="verdict-bar">
+        <p>
+          <span>结论</span>
+          {summary}
+        </p>
+        <p>
+          <span>最高优先级</span>
+          {priority}
+        </p>
+      </div>
+
+      <div className="stat-row">
+        {stats.map((stat) => (
+          <span key={stat}>{stat}</span>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+export default function Home() {
+  return (
+    <main>
+      <nav className="top-nav" aria-label="页面导航">
+        <a className="brand" href="#top" aria-label="回到顶部">
+          <span>FC</span>
+          FORM CHECK
+        </a>
+        <div className="nav-links">
+          <a href="#day-0715">07.15</a>
+          <a href="#day-0714">07.14</a>
+          <a href="#summary">下次训练</a>
+        </div>
+      </nav>
+
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <p className="hero-kicker">TRAINING REVIEW · 2026.07.14—07.15</p>
+          <h1>
+            动作质量，
+            <br />
+            决定下一次进步。
+          </h1>
+          <p className="hero-intro">
+            两天训练动作复盘。只保留视频证据、关键问题和下一次可执行的修正。
+          </p>
+          <div className="hero-actions">
+            <a className="primary-action" href="#day-0715">
+              查看今天
+            </a>
+            <a className="secondary-action" href="#day-0714">
+              回看腿部训练
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-visual" aria-label="对握引体训练画面">
+          <img src="/hero.jpg" alt="2026年7月15日对握引体训练画面" />
+          <div className="hero-date" aria-hidden="true">
+            07.15
+          </div>
+          <div className="hero-tag">
+            <span>今日结论</span>
+            <strong>合格偏好</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className="day-section" id="day-0715">
+        <DayHeader
+          date="07.15"
+          label="DAY 02 · 背部力量 + 核心"
+          title="完成目标次数，严格度还有提升空间"
+          grade="合格偏好"
+          summary="未见明显伤风险。背部训练总量充足，胸托划船的选择也保护了前一天训练后的下背。"
+          priority="先去掉对握引体的摆腿和顶端仰头。"
+          stats={["约56分钟 · 含放松", "对握引体 26次", "胸托划船 40kg · 4×12", "视频可见风险：低"]}
+        />
+
+        <div className="audit-note">
+          <span>记录核对</span>
+          弹力带拉开与轻重量坐姿划船没有独立视频，无法判断；面拉只看到2组；直臂下压有3段有效录像，但录音称首组漏拍，因此实际总组数无法准确还原。
+        </div>
+
+        <div className="exercise-stack">
+          <ExerciseCard
+            index="01"
+            title="肩胛引体"
+            meta="热身 · 可见1段"
+            tone="good"
+            status="动作方向正确"
+            good="手肘保持伸直，动作由肩胛下沉启动，幅度小而可控，没有直接屈肘拉成引体。"
+            adjust="当前片段只足够判断动作质量，无法确认计划中的2×6是否全部完成。"
+            cue="肘锁住，只让肩胛上下滑"
+            evidence={[
+              {
+                src: "/evidence/0715/scapular-pullup.png",
+                alt: "肩胛引体起始和肩胛下沉位置标注",
+                caption: "肘角度基本不变，肩胛完成小幅下沉。",
+              },
+            ]}
+          />
+
+          <ExerciseCard
+            index="02"
+            title="对握引体"
+            meta="主训练 · 8 / 7 / 6 / 5"
+            tone="adjust"
+            status="26次达标"
+            good="四组总次数正好26次；可见次数没有明显半程，下降段基本受控，后两组仍保住了主要动作幅度。"
+            adjust="每次都有轻微身体摆动，后组开始屈膝、脚向前；顶端用下巴找高度，颈部后仰。它们比次数本身更限制长期进步。"
+            cue="夹臀收肋，胸骨靠近把手，不用下巴找高度"
+            evidence={[
+              {
+                src: "/evidence/0715/pullup.png",
+                alt: "对握引体稳定完成和末组摆腿仰头标注",
+                caption: "左：完成高度稳定。右：末组摆腿与仰头更明显。",
+              },
+            ]}
+            note="下次保持26次目标，不加次数、不加重量；先让每次起止位置更安静。"
+          />
+
+          <ExerciseCard
+            index="03"
+            title="胸托划船"
+            meta="40kg · 4×12"
+            tone="adjust"
+            status="力量输出稳定"
+            good="四组都完成12次，左右同步、肘部向后，末组没有明显缩短幅度或耸肩。"
+            adjust="回程时躯干跟着把手前移、上背变圆；顶端多数停顿不足1秒，后组节奏更快。后方角度无法确认胸口是否始终贴垫。"
+            cue="胸骨留在垫上，顶端真停1秒，回程2秒"
+            evidence={[
+              {
+                src: "/evidence/0715/row.png",
+                alt: "胸托划船顶端收缩和回程躯干前移标注",
+                caption: "收缩位置稳定；回程时需把胸口固定得更彻底。",
+              },
+            ]}
+            note="40kg继续用，不需要加重量。先把每组10—12次做成同一节奏。"
+          />
+
+          <ExerciseCard
+            index="04"
+            title="直臂下压"
+            meta="26kg · 录像12 / 12 / 11"
+            tone="adjust"
+            status="路径正确"
+            good="把手落向大腿，肘部保持轻微弯曲且角度较稳定，顶端回放充分，没有明显耸肩。"
+            adjust="身体在顶端更前倾、底端更直立，后半组速度变快。画面裁掉了骨盆和大部分腰椎，是否挺腰借力无法判断。"
+            cue="髋角度锁住，肋骨别跟把手一起抬"
+            evidence={[
+              {
+                src: "/evidence/0715/straight-arm.png",
+                alt: "直臂下压正确路径和躯干角度变化标注",
+                caption: "手臂路径合格；躯干应在整次动作中保持同一角度。",
+              },
+            ]}
+            note="不额外补组。宁可做10次全程受控，也不要为凑12次加速。"
+          />
+
+          <ExerciseCard
+            index="05"
+            title="面拉"
+            meta="可见2组 · 13 / 12"
+            tone="adjust"
+            status="稳定但更像高位划船"
+            good="绳索拉到面部高度，站姿稳定，未见明显后仰、耸肩或身体借力。"
+            adjust="双手最后仍停在脸前，前臂偏水平，肩外旋不够；因此动作更偏向高位划船。第3组是否完成无法判断。"
+            cue="拇指去耳后，手腕略高于肘"
+            evidence={[
+              {
+                src: "/evidence/0715/face-pull.png",
+                alt: "面拉到脸高度但外旋不足标注",
+                caption: "拉到脸的方向正确；终点还需把绳子真正拉开。",
+              },
+            ]}
+            note="如果做不到终点姿势，下一格减轻重量，而不是向后仰完成。"
+          />
+
+          <ExerciseCard
+            index="06"
+            title="跪姿绳索卷腹"
+            meta="核心 · 1×12"
+            tone="good"
+            status="12次幅度保持"
+            good="主动屈曲躯干，髋部位置基本稳定，绳索固定在头侧，没有明显用手臂往下拽；末次幅度仍完整。"
+            adjust="单组对核心训练量偏少；回到顶端时继续避免抬肋、塌腰。"
+            cue="肋骨卷向骨盆，髋别往后坐"
+            evidence={[
+              {
+                src: "/evidence/0715/crunch.png",
+                alt: "跪姿绳索卷腹第一和第十二次幅度对比",
+                caption: "第一与第十二次的最低点接近，说明末组控制尚可。",
+              },
+            ]}
+            note="若更强调足球表现，可把任何额外直臂下压组换成2—3组抗旋转或抗伸展核心。"
+          />
+
+          <ExerciseCard
+            index="07"
+            title="放松动作"
+            meta="背阔肌拉伸 + 结束动作"
+            tone="limited"
+            status="一个正确，一个不一致"
+            good="凳上跪姿背阔肌拉伸时臀部后坐、腰椎没有明显塌陷，约39秒的持续时间合格。"
+            adjust="最后一段并不是计划中的“儿童式侧向伸展”，而是单臂胸肩旋转拉伸。动作本身不危险，但训练目标不同。"
+            cue="做儿童式时臀坐脚跟，双手一起移向一侧"
+            evidence={[
+              {
+                src: "/evidence/0715/cooldown.png",
+                alt: "正确背阔肌拉伸与计划动作不一致对比标注",
+                caption: "左：背阔肌拉伸正确。右：实际是胸肩旋转拉伸。",
+              },
+            ]}
+          />
+        </div>
+
+        <div className="session-callout">
+          <span>今天的训练安排</span>
+          <p>
+            动作顺序合理，胸托版本降低了昨天RDL后下背的重复负担。背部训练量已经足够，下一次维持重量和组数；时间若有限，优先保住引体严格度与划船节奏，而不是增加孤立动作组数。
+          </p>
+        </div>
+      </section>
+
+      <section className="day-section previous-day" id="day-0714">
+        <DayHeader
+          date="07.14"
+          label="DAY 01 · 腿部力量"
+          title="动作基础扎实，训练效率比动作风险更值得调整"
+          grade="优秀"
+          summary="深蹲、RDL与腿弯举均未见明显膝、踝、髋或腰椎风险；主要动作的稳定性高于当前负荷要求。"
+          priority="减少深蹲热身疲劳，并补足分腿动作的正面观察与有效组。"
+          stats={["46分钟", "总训练量 3718kg", "平均心率 91", "视频可见风险：低"]}
+        />
+
+        <div className="exercise-stack compact-stack">
+          <ExerciseCard
+            index="01"
+            title="杠铃深蹲"
+            meta="工作组 50kg×8 / 50kg×6"
+            tone="good"
+            status="技术优秀"
+            good="深度稳定，膝盖沿脚尖方向移动；未见明显膝内扣、左右偏移或臀部先抬。起身时胸髋同步。"
+            adjust="斜后方角度无法确认脚掌三点压力，也无法精确判断最低点细微骨盆变化。动作本身暂不需要降重。"
+            cue="保持现在的胸髋同步"
+            evidence={[
+              {
+                src: "/evidence/0714/squat-bottom.png",
+                alt: "杠铃深蹲最低点膝轨迹和深度标注",
+                caption: "最低点：深度合适，膝盖与脚尖方向一致。",
+              },
+              {
+                src: "/evidence/0714/squat-ascent.png",
+                alt: "杠铃深蹲起身胸髋同步标注",
+                caption: "起身：胸与髋同步上升，没有早安式代偿。",
+              },
+            ]}
+            note="编排需改：20、30、40kg都做10次偏费体力。下次可用20kg×8—10、30kg×5、40kg×3—5，再进工作组。"
+          />
+
+          <ExerciseCard
+            index="02"
+            title="罗马尼亚硬拉 / RDL"
+            meta="50kg · 记录7 / 8 / 5"
+            tone="good"
+            status="髋铰链清晰"
+            good="臀部向后、胫骨接近垂直，杠铃贴近腿部；脊柱保持中立，下降范围没有超过当前柔韧能力，顶端也未过度后仰。"
+            adjust="最低点视线略偏高，颈部与胸椎没有完全延续同一条线。记录中的第3组50kg×5未拍到，疲劳下动作无法判断。"
+            cue="最低点看前下方，后脑—胸椎—骨盆同线"
+            evidence={[
+              {
+                src: "/evidence/0714/rdl.png",
+                alt: "罗马尼亚硬拉髋折叠与视线修正标注",
+                caption: "髋铰链和杠铃路径都好；只需把视线略微下收。",
+              },
+            ]}
+          />
+
+          <ExerciseCard
+            index="03"
+            title="保加利亚分腿蹲"
+            meta="7.5kg · 记录8 / 8"
+            tone="limited"
+            status="侧面稳定，正面未知"
+            good="前脚距离合适、脚跟稳定，身体接近垂直下降；后腿主要用于平衡，躯干没有明显左右晃动。适合作为足球单腿力量训练。"
+            adjust="侧后方角度看不到正面的膝内扣、足弓塌陷或骨盆旋转，因此膝盖风险只能判断为“当前画面未见异常”。"
+            cue="下次从前方30—45°补拍一组"
+            evidence={[
+              {
+                src: "/evidence/0714/bss-good.png",
+                alt: "保加利亚分腿蹲侧面下蹲路径标注",
+                caption: "侧面：前脚距离与垂直下降路径合适。",
+              },
+              {
+                src: "/evidence/0714/bss-angle.png",
+                alt: "保加利亚分腿蹲建议正前方三十到四十五度拍摄示意",
+                caption: "下次角度：补看膝盖、足弓与骨盆的正面控制。",
+              },
+            ]}
+            note="若训练记录中的两组其实是左右腿各1组，足球表现所需的单腿训练量偏少；可调整为每侧2×8。"
+          />
+
+          <ExerciseCard
+            index="04"
+            title="俯卧腿弯举"
+            meta="26kg · 记录11 / 12"
+            tone="good"
+            status="骨盆稳定"
+            good="骨盆贴垫，未见明显抬臀借力；滚轴位置合适，向心阶段控制清楚。"
+            adjust="不同次数的下降速度不一致，部分约1秒，末次才接近2秒。另有一组未拍，无法评价。"
+            cue="每一次下降都数满2秒"
+            evidence={[
+              {
+                src: "/evidence/0714/leg-curl.png",
+                alt: "俯卧腿弯举骨盆稳定与离心节奏标注",
+                caption: "骨盆控制合格；把离心速度统一到约2秒。",
+              },
+            ]}
+          />
+        </div>
+
+        <div className="session-callout">
+          <span>数据带来的新结论</span>
+          <p>
+            46分钟、3718kg与平均心率91说明这是一堂局部负荷充足、心肺压力较低的力量课；但它们不能单独证明恢复充分。真正需要优化的是疲劳分配：少做深蹲热身次数，把体力留给工作组和每侧第2组分腿蹲。
+          </p>
+        </div>
+      </section>
+
+      <section className="next-section" id="summary">
+        <p className="section-kicker">NEXT SESSION</p>
+        <h2>下次训练，只改最值钱的三件事。</h2>
+        <div className="next-grid">
+          <article>
+            <span>01 · 保持</span>
+            <h3>重量先不动</h3>
+            <p>两天都符合RPE 7—8、保留余力的原则。动作质量尚未要求你加重量，也没有理由主动降重。</p>
+          </article>
+          <article>
+            <span>02 · 改进</span>
+            <h3>把节奏做实</h3>
+            <p>引体去摆动；划船顶端停1秒、回程2秒；腿弯举每次离心都控制约2秒。</p>
+          </article>
+          <article className="priority-card">
+            <span>03 · 最高优先级</span>
+            <h3>先优化引体严格度</h3>
+            <p>它是今天最早出现、也最容易随疲劳放大的代偿。先让26次更干净，再考虑增加总次数。</p>
+          </article>
+        </div>
+
+        <div className="football-note">
+          <span>服务足球表现</span>
+          <p>
+            腿部双侧力量、后链和单腿训练，加上次日背部与核心，整体方向正确。当前最明显的缺口不是更多负重，而是分腿动作的正面控制证据，以及2—3组抗旋转/抗伸展核心训练。
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        <p>FORM CHECK · 训练动作复盘</p>
+        <p>结论仅基于当前视频角度与训练记录；无法看见的关节位置均明确标记，不替代医疗诊断。</p>
+      </footer>
+    </main>
+  );
+}
