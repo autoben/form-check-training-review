@@ -29,6 +29,9 @@ const toneLabel: Record<Tone, string> = {
   limited: "角度受限",
 };
 
+const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX ?? "";
+const assetUrl = (path: string) => `${assetPrefix}${path}`;
+
 function ExerciseCard({
   index,
   title,
@@ -101,7 +104,7 @@ function ExerciseCard({
               onClick={() => setActiveImage(item)}
               aria-label={`放大查看：${item.alt}`}
             >
-              <img src={item.src} alt={item.alt} loading="lazy" />
+              <img src={assetUrl(item.src)} alt={item.alt} loading="lazy" />
               <span className="zoom-label">点击放大</span>
             </button>
             <figcaption>{item.caption}</figcaption>
@@ -128,7 +131,7 @@ function ExerciseCard({
             ×
           </button>
           <div className="lightbox-inner">
-            <img src={activeImage.src} alt={activeImage.alt} />
+            <img src={assetUrl(activeImage.src)} alt={activeImage.alt} />
             <p>{activeImage.caption}</p>
           </div>
         </div>
@@ -225,7 +228,7 @@ export default function Home() {
         </div>
 
         <div className="hero-visual" aria-label="对握引体训练画面">
-          <img src="/hero.jpg" alt="2026年7月15日对握引体训练画面" />
+          <img src={assetUrl("/hero.jpg")} alt="2026年7月15日对握引体训练画面" />
           <div className="hero-date" aria-hidden="true">
             07.15
           </div>
