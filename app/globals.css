@@ -356,6 +356,21 @@ img {
   font-weight: 700;
 }
 
+.audit-note p {
+  margin: 0;
+}
+
+.audit-note p + p {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.audit-note b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .exercise-stack {
   display: grid;
   gap: 28px;
