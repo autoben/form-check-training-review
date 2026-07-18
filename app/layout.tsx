@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FORM CHECK｜7月14—15日训练动作复盘",
-  description: "两天力量训练的视频动作分析、原视频截图标注与下次训练修正建议。",
+  title: "FORM CHECK｜7月14—16日训练动作复盘",
+  description: "三天力量与核心训练的视频动作分析、原视频截图标注与下次训练修正建议。",
 };
 
 export default function RootLayout({

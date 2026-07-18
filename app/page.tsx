@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Tone = "good" | "adjust" | "limited";
+type Tone = "good" | "adjust" | "limited" | "risk";
 
 type Evidence = {
   src: string;
@@ -27,6 +27,7 @@ const toneLabel: Record<Tone, string> = {
   good: "动作稳定",
   adjust: "优先修正",
   limited: "角度受限",
+  risk: "本次最高风险",
 };
 
 const assetPrefix = process.env.NEXT_PUBLIC_ASSET_PREFIX ?? "";
@@ -200,6 +201,7 @@ export default function Home() {
           FORM CHECK
         </a>
         <div className="nav-links">
+          <a href="#day-0716">07.16</a>
           <a href="#day-0715">07.15</a>
           <a href="#day-0714">07.14</a>
           <a href="#summary">下次训练</a>
@@ -208,38 +210,204 @@ export default function Home() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="hero-kicker">TRAINING REVIEW · 2026.07.14—07.15</p>
+          <p className="hero-kicker">TRAINING REVIEW · 2026.07.14—07.16</p>
           <h1>
             动作质量，
             <br />
             决定下一次进步。
           </h1>
           <p className="hero-intro">
-            两天训练动作复盘。只保留视频证据、关键问题和下一次可执行的修正。
+            三天训练动作复盘。只保留视频证据、关键问题和下一次可执行的修正。
           </p>
           <div className="hero-actions">
-            <a className="primary-action" href="#day-0715">
+            <a className="primary-action" href="#day-0716">
               查看今天
             </a>
-            <a className="secondary-action" href="#day-0714">
-              回看腿部训练
+            <a className="secondary-action" href="#day-0715">
+              回看背部训练
             </a>
           </div>
         </div>
 
-        <div className="hero-visual" aria-label="对握引体训练画面">
-          <img src={assetUrl("/hero.jpg")} alt="2026年7月15日对握引体训练画面" />
+        <div className="hero-visual" aria-label="绳索水平转体训练画面">
+          <img src={assetUrl("/hero-0716.jpg")} alt="2026年7月16日绳索水平转体训练画面" />
           <div className="hero-date" aria-hidden="true">
-            07.15
+            07.16
           </div>
           <div className="hero-tag">
             <span>今日结论</span>
-            <strong>合格偏好</strong>
+            <strong>合格</strong>
           </div>
         </div>
       </section>
 
-      <section className="day-section" id="day-0715">
+      <section className="day-section" id="day-0716">
+        <DayHeader
+          date="07.16"
+          label="DAY 03 · 动作控制 + 单腿与核心"
+          title="基础控制合格，俄罗斯转体需要回退"
+          grade="合格"
+          summary="未见明显急性伤风险。行进弓步与髋后移路径稳定，但核心旋转动作的质量低于其他动作。"
+          priority="优先回退或替换俄罗斯转体，再修正髋铰链的抬头与腰背偏伸展。"
+          stats={["10段视频 · 7个动作", "肩外旋2组", "髋铰链2段", "药球6kg", "可见最高风险：中等"]}
+        />
+
+        <div className="audit-note">
+          <span>本日判断边界</span>
+          <div>
+            <p>
+              肩外旋第2组加片后的准确重量、绳索转体第2组重量，以及俄罗斯转体“12次”是左右合计还是每侧，录音均不足以确认，因此不写成确定数据。
+            </p>
+            <p>
+              视频可以判断动作路径与疲劳变化，但无法判断疼痛、真实RPE、脚掌三点压力和恢复状态；药球卷腹时腰背是否离垫也被角度遮挡。
+            </p>
+          </div>
+        </div>
+
+        <div className="exercise-stack">
+          <ExerciseCard
+            index="01"
+            title="绳索肩外旋"
+            meta="肩袖 · 2组（右侧可见）"
+            tone="adjust"
+            status="躯干稳定，刺激定位可更准"
+            good="双脚、骨盆和躯干稳定，没有明显耸肩或挺腰借力；手腕基本中立，回程可控。"
+            adjust="外旋末端肘部离开肋骨，上臂随前臂向外移动，动作混入肩外展，主要降低肩袖刺激的准确性。"
+            cue="腋下夹毛巾，只转前臂，不把肘送出去"
+            evidence={[
+              {
+                src: "/evidence/0716/01-shoulder-external.png",
+                alt: "绳索肩外旋躯干稳定与肘部外漂对比标注",
+                caption: "左：躯干稳定。右：外旋末端肘部离开肋骨。",
+              },
+            ]}
+            note="当前可见风险低。夹不住毛巾时先减重，不需要用更大幅度证明动作完成。"
+          />
+
+          <ExerciseCard
+            index="02"
+            title="绳索水平转体"
+            meta="动态旋转推 · 2组双侧"
+            tone="adjust"
+            status="路径可控，末端侧倒"
+            good="站距稳定，膝盖保持微屈；双手与手腕控制良好，回程没有被配重突然拉走，未见明显膝内扣。"
+            adjust="末端通过胸廓侧倒和横向重心转移增加幅度；髋已有部分随动，但部分重复的后脚跟转不足，第2组更明显。"
+            cue="胸骨留在腰带上方，髋、膝和后脚跟一起转"
+            evidence={[
+              {
+                src: "/evidence/0716/02-cable-rotation.png",
+                alt: "绳索水平转体中段稳定与末端侧倒对比标注",
+                caption: "中段路径稳定；末端需要减少侧倒并让髋和后脚参与。",
+              },
+            ]}
+            note="暂不加重量。若原目标是Pallof抗旋转，当前动作不符合目标；从画面看它更像动态旋转推。"
+          />
+
+          <ExerciseCard
+            index="03"
+            title="徒手髋铰链"
+            meta="动作练习 · 2段"
+            tone="adjust"
+            status="髋后移正确，颈腰偏伸展"
+            good="髋部确实向后移动，膝盖微屈、胫骨接近竖直；节奏稳定，后段没有明显缩短幅度或顶端过度后仰。"
+            adjust="最低点持续抬头，伴随骨盆前倾与腰背偏伸展。这更像固定动作习惯，而不是疲劳后才出现。"
+            cue="呼气收肋，目光前下方，腰带扣轻微向上"
+            evidence={[
+              {
+                src: "/evidence/0716/03-hip-hinge.png",
+                alt: "徒手髋铰链髋后移正确与颈腰偏伸展标注",
+                caption: "髋后移与胫骨角度良好；后脑、胸椎和骨盆还需更接近同一延长线。",
+              },
+            ]}
+            note="徒手状态风险低，但这个姿势会迁移到负重RDL，因此修正优先级高于增加负荷。"
+          />
+
+          <ExerciseCard
+            index="04"
+            title="弹力带肩环绕"
+            meta="肩部活动 · 约12次"
+            tone="adjust"
+            status="身体稳定，背后端点补幅"
+            good="双侧基本同步，躯干和下肢稳定；动作连续，未见明显疼痛性停顿。"
+            adjust="进入身体后方时，可见侧肘明显弯曲，以屈肘代替肩关节活动度，说明当前阻力或握距偏强。"
+            cue="换长一点的带，肘保持伸直，只做到无痛范围"
+            evidence={[
+              {
+                src: "/evidence/0716/04-band-circle.png",
+                alt: "弹力带肩环绕身体稳定与背后屈肘补幅标注",
+                caption: "头顶阶段稳定；背后阶段应避免通过弯肘换取幅度。",
+              },
+            ]}
+            note="可换更长或更轻的弹力带，也可以直接加宽握距。当前可见风险低。"
+          />
+
+          <ExerciseCard
+            index="05"
+            title="行进弓步"
+            meta="单腿训练 · 约12步"
+            tone="good"
+            status="主体动作合格"
+            good="大多数步前脚跟稳定，膝盖大致沿脚尖方向，后膝接近地面；躯干直立，后段深度仍能保持。"
+            adjust="折返点在弓步底部斜向落脚并转动骨盆。正常行进阶段未见明显膝内扣，但足弓受力因距离较远无法判断。"
+            cue="走到头先站直、转身，再开始下一步"
+            evidence={[
+              {
+                src: "/evidence/0716/05-walking-lunge.png",
+                alt: "行进弓步正常一步与折返点底部扭转对比标注",
+                caption: "主体动作稳定；不要在弓步底部同时完成转向。",
+              },
+            ]}
+            note="当前膝踝可见风险低，适合作为足球单腿训练；若以后加负重，更要把转身与下蹲分开。"
+          />
+
+          <ExerciseCard
+            index="06"
+            title="药球卷腹"
+            meta="6kg · 腰腹训练"
+            tone="adjust"
+            status="下肢稳定，后段颈部代偿"
+            good="药球在小腿上较稳定，髋膝位置保持，肩胛能够主动离地，下肢没有明显摆动借力。"
+            adjust="回程偏快；后段手臂摆动增加，同时头颈前伸、下巴用力内收。腰背是否离垫因角度无法判断。"
+            cue="回程数2秒，头颈跟着胸廓走"
+            evidence={[
+              {
+                src: "/evidence/0716/06-ball-crunch.png",
+                alt: "药球卷腹下肢稳定与后段头颈代偿标注",
+                caption: "腿位与药球控制良好；后段应降低摆臂和颈部参与。",
+              },
+            ]}
+            note="若慢速回程做不到，先减少次数或减轻药球，而不是用更快的手臂摆动完成。"
+          />
+
+          <ExerciseCard
+            index="07"
+            title="俄罗斯转体"
+            meta="6kg · 旋转核心"
+            tone="risk"
+            status="负重圆背旋转"
+            good="前段药球靠近身体，双脚尚能控制；除此之外，不需要为了凑“做得好”而美化当前姿势。"
+            adjust="腰背从开始就明显圆起，并在该姿势下负重旋转；后段膝盖更贴胸、脚抬高、转动幅度缩短并出现身体摇摆。"
+            cue="脚跟落地或减重；一旦摇摆立即停"
+            evidence={[
+              {
+                src: "/evidence/0716/07-russian-twist.png",
+                alt: "俄罗斯转体前段圆背与后段疲劳代偿标注",
+                caption: "圆背从前段已经存在，后段膝腿代偿与摇摆进一步增加。",
+              },
+            ]}
+            note="可见风险中等，为本次最高。更推荐用Pallof抗旋转或控制良好的绳索砍木替代。"
+          />
+        </div>
+
+        <div className="session-callout">
+          <span>今天的训练安排</span>
+          <p>
+            作为腿部、背部训练后的技术与核心日，今天轴向负荷低、整体疲劳可控，训练量合适。下次把弹力带肩环绕提前到肩部热身，其他负荷先不增加；俄罗斯转体直接回退或替换，不需要靠调整顺序保留它。
+          </p>
+        </div>
+      </section>
+
+      <section className="day-section previous-day" id="day-0715">
         <DayHeader
           date="07.15"
           label="DAY 02 · 背部力量 + 核心"
@@ -518,25 +686,25 @@ export default function Home() {
         <div className="next-grid">
           <article>
             <span>01 · 保持</span>
-            <h3>重量先不动</h3>
-            <p>两天都符合RPE 7—8、保留余力的原则。动作质量尚未要求你加重量，也没有理由主动降重。</p>
+            <h3>主动作重量先不动</h3>
+            <p>深蹲、RDL、划船与行进弓步的主体质量都能保持。继续保留余力，不需要用加重验证训练有效。</p>
           </article>
           <article>
             <span>02 · 改进</span>
-            <h3>把节奏做实</h3>
-            <p>引体去摆动；划船顶端停1秒、回程2秒；腿弯举每次离心都控制约2秒。</p>
+            <h3>把颈、肋骨和髋对齐</h3>
+            <p>髋铰链时目光前下方、先收肋；绳索转体时胸骨留在骨盆上方，让髋和后脚跟一起转。</p>
           </article>
           <article className="priority-card">
             <span>03 · 最高优先级</span>
-            <h3>先优化引体严格度</h3>
-            <p>它是今天最早出现、也最容易随疲劳放大的代偿。先让26次更干净，再考虑增加总次数。</p>
+            <h3>替换俄罗斯转体</h3>
+            <p>当前6kg版本把负重、圆背与旋转叠加。先换成Pallof抗旋转或绳索砍木，再谈增加核心训练量。</p>
           </article>
         </div>
 
         <div className="football-note">
           <span>服务足球表现</span>
           <p>
-            腿部双侧力量、后链和单腿训练，加上次日背部与核心，整体方向正确。当前最明显的缺口不是更多负重，而是分腿动作的正面控制证据，以及2—3组抗旋转/抗伸展核心训练。
+            三天内容覆盖双侧力量、后链、单腿稳定、上背和旋转控制，整体方向正确。07.16的行进弓步与动态转体训练具有直接价值；最需要补的是更高质量的抗旋转与抗伸展，而不是继续增加负重卷腹或俄罗斯转体。
           </p>
         </div>
       </section>

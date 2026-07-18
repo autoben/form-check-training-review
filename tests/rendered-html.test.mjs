@@ -22,7 +22,7 @@ async function render() {
   );
 }
 
-test("renders the two-day training review", async () => {
+test("renders the three-day training review", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -30,8 +30,10 @@ test("renders the two-day training review", async () => {
   const html = await response.text();
   assert.match(html, /FORM CHECK/);
   assert.match(html, /动作质量/);
+  assert.match(html, /07\.16/);
   assert.match(html, /07\.15/);
   assert.match(html, /07\.14/);
+  assert.match(html, /俄罗斯转体/);
   assert.match(html, /对握引体/);
   assert.match(html, /罗马尼亚硬拉/);
 });

@@ -447,6 +447,17 @@ img {
   background: #8e969e;
 }
 
+.status-pill.risk {
+  color: #ffc0ba;
+  border-color: rgba(255, 107, 94, 0.34);
+  background: rgba(255, 107, 94, 0.08);
+}
+
+.status-pill.risk span {
+  background: var(--red);
+  box-shadow: 0 0 14px rgba(255, 107, 94, 0.42);
+}
+
 .finding-list {
   display: grid;
   gap: 18px;
