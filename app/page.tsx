@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Tone = "good" | "adjust" | "limited" | "risk";
 
@@ -46,18 +46,27 @@ function ExerciseCard({
   note,
 }: ExerciseCardProps) {
   const [activeImage, setActiveImage] = useState<Evidence | null>(null);
+  const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!activeImage) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveImage(null);
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeButtonRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
+      window.requestAnimationFrame(() => triggerButtonRef.current?.focus());
     };
   }, [activeImage]);
 
@@ -102,11 +111,14 @@ function ExerciseCard({
             <button
               className="evidence-button"
               type="button"
-              onClick={() => setActiveImage(item)}
+              onClick={(event) => {
+                triggerButtonRef.current = event.currentTarget;
+                setActiveImage(item);
+              }}
               aria-label={`放大查看：${item.alt}`}
             >
               <img src={assetUrl(item.src)} alt={item.alt} loading="lazy" />
-              <span className="zoom-label">点击放大</span>
+              <span className="zoom-label">点按放大</span>
             </button>
             <figcaption>{item.caption}</figcaption>
           </figure>
@@ -124,6 +136,7 @@ function ExerciseCard({
           }}
         >
           <button
+            ref={closeButtonRef}
             className="lightbox-close"
             type="button"
             onClick={() => setActiveImage(null)}
@@ -132,8 +145,11 @@ function ExerciseCard({
             ×
           </button>
           <div className="lightbox-inner">
-            <img src={assetUrl(activeImage.src)} alt={activeImage.alt} />
+            <div className="lightbox-image-scroll">
+              <img src={assetUrl(activeImage.src)} alt={activeImage.alt} />
+            </div>
             <p>{activeImage.caption}</p>
+            <span className="lightbox-help">双指缩放或左右拖动查看标注</span>
           </div>
         </div>
       ) : null}
@@ -212,9 +228,8 @@ export default function Home() {
         <div className="hero-copy">
           <p className="hero-kicker">TRAINING REVIEW · 2026.07.14—07.16</p>
           <h1>
-            动作质量，
-            <br />
-            决定下一次进步。
+            <span>动作质量，</span>
+            <span>决定下一次进步。</span>
           </h1>
           <p className="hero-intro">
             三天训练动作复盘。只保留视频证据、关键问题和下一次可执行的修正。

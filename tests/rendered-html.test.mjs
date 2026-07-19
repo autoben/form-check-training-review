@@ -30,6 +30,8 @@ test("renders the three-day training review", async () => {
   const html = await response.text();
   assert.match(html, /FORM CHECK/);
   assert.match(html, /动作质量/);
+  assert.match(html, /width=device-width/);
+  assert.match(html, /点按放大/);
   assert.match(html, /07\.16/);
   assert.match(html, /07\.15/);
   assert.match(html, /07\.14/);
